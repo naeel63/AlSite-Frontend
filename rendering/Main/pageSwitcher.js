@@ -1,31 +1,38 @@
 navigateButtons.forEach(element => {
-    const sectionName = element.id.slice(9).toLowerCase() + "Content"
-    /** @type {HTMLElement} section*/
-    const section = document.querySelector(`#${sectionName}`)
 
-    if (sectionName == "catalogContent"){
-        element.addEventListener("click", (event) => {
-            renderGroupMenu();
-            
-        })
-    }
-    
-    element.addEventListener("click", (event) => {
-        if (section.classList.contains('none')) {
-            const allNavButtons = document.querySelectorAll('.nav-button')
-            const allSectionContents = document.querySelectorAll('.content-section')
+    const sectionName =
+        element.id.slice(9).toLowerCase() + "Content";
 
-            allNavButtons.forEach(element => {
-                element.classList.remove('active')
-            })
-            allSectionContents.forEach(element => {
-                element.classList.add('none')
-            })
+    const section =
+        document.querySelector(`#${sectionName}`);
 
-            element.classList.add('active')
-            section.classList.remove('none')
+    element.addEventListener(
+        "click",
+        async () => {
+
+            const allNavButtons =
+                document.querySelectorAll(".nav-button");
+
+            const allSectionContents =
+                document.querySelectorAll(".content-section");
+
+            allNavButtons.forEach(el => {
+                el.classList.remove("active");
+            });
+
+            allSectionContents.forEach(el => {
+                el.classList.add("none");
+            });
+
+            element.classList.add("active");
+            section.classList.remove("none");
+
+            if (sectionName === "catalogContent") {
+
+                await renderGroupMenu();
+            }
         }
-    })
+    );
 });
 
 const homeCatalogButton = document.querySelector('#homeCatalogButton');

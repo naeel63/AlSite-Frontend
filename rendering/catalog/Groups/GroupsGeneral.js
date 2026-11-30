@@ -2,7 +2,9 @@
  * Рендеринг имен подгрупп в разделе #groupsMenu и 
  * рендеринг данных в разделе #groupProducts 
  */
-async function renderGroupMenu(){
+async function renderGroupMenu(
+    searchQuery = ""
+) {
     const parentDiv = document.querySelector("#groupsFromDB")
 
     //Добавление логики по загрузке подгрупп и товаров у группы при клике и их стилей+рендеринг главных групп при переходе в каталог
@@ -32,8 +34,13 @@ async function renderGroupMenu(){
         });
     
         //Рендеринг главных групп при открытии каталога
-        renderSubgroups(parentDiv, true)
-        renderGroupProducts()
+        renderSubgroups(parentDiv, true);
+
+        renderGroupProducts(
+            -1,
+            1,
+            searchQuery
+        );
     }
 }
 
@@ -96,7 +103,11 @@ async function renderSubgroups(parentDiv, isMainGroups) {
  * Рендеринг товаров в разделе #groupProducts(пространство справа от меню групп)
  * @param {number} groupId 
  */
-async function renderGroupProducts(groupId = -1, page = 1) {
+async function renderGroupProducts(
+    groupId = -1,
+    page = 1,
+    searchQuery = ""
+) {
 
     const divGroupProducts = document.querySelector("#groupProducts");
     const pagination = document.querySelector("#pagination");
@@ -104,9 +115,26 @@ async function renderGroupProducts(groupId = -1, page = 1) {
     divGroupProducts.innerHTML = "";
     pagination.innerHTML = "";
 
-    const products = groupId == -1
-        ? await fetchProducts(page, pageProductCount)
-        : await fetchGroupDataSecond(groupId, page, pageProductCount);
+    let products;
+
+    if (searchQuery.trim() !== "") {
+        products = await fetchSearchProducts(
+            searchQuery,
+            page,
+            pageProductCount
+        );
+    } else if (groupId === -1) {
+        products = await fetchProducts(
+            page,
+            pageProductCount
+        );
+    } else {
+        products = await fetchGroupDataSecond(
+            groupId,
+            page,
+            pageProductCount
+        );
+    }
 
     products.products.forEach(el => {
 
@@ -252,7 +280,12 @@ async function renderGroupProducts(groupId = -1, page = 1) {
     prev.disabled = page === 1;
     prev.className = "w-9 h-9 rounded border grey-hover disabled:opacity-40";
 
-    prev.onclick = () => renderGroupProducts(groupId, page - 1);
+    prev.onclick = () =>
+        renderGroupProducts(
+            groupId,
+            page - 1,
+            searchQuery
+        );
 
     paginationDiv.appendChild(prev);
 
@@ -274,7 +307,12 @@ async function renderGroupProducts(groupId = -1, page = 1) {
             ? "w-9 h-9 rounded border background-primary color-white"
             : "w-9 h-9 rounded border grey-hover";
 
-        btn.onclick = () => renderGroupProducts(groupId, item);
+        btn.onclick = () =>
+            renderGroupProducts(
+                groupId,
+                item,
+                searchQuery
+            );
 
         paginationDiv.appendChild(btn);
 
@@ -286,7 +324,12 @@ async function renderGroupProducts(groupId = -1, page = 1) {
     next.disabled = page === pagesCount;
     next.className = "w-9 h-9 rounded border grey-hover disabled:opacity-40";
 
-    next.onclick = () => renderGroupProducts(groupId, page + 1);
+    next.onclick = () =>
+        renderGroupProducts(
+            groupId,
+            page + 1,
+            searchQuery
+        );
 
     paginationDiv.appendChild(next);
 
